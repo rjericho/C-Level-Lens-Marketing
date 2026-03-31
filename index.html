@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C-Level Lens™ — Make the invisible visible</title>
+  <meta name="description" content="Your strategy isn't the problem. C-Level Lens™ surfaces where profit is leaking — and where your business quietly works against itself.">
+  <meta property="og:title" content="C-Level Lens™ — Make the invisible visible">
+  <meta property="og:description" content="Eight observations about why capable businesses still feel hard to run.">
+  <meta property="og:type" content="website">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Instrument+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <style>
+    /* ══════════════════════════════════════════
+       RESET & TOKENS
+    ══════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    img, svg { display: block; }
+
+    :root {
+      --charcoal : #1E1E14;
+      --cherokee : #7C2020;
+      --flw-red  : #CC3333;
+      --ochre    : #8C8A44;
+      --lava     : #4A4848;
+      --wagon    : #A09080;
+      --cream    : #F0E8D8;
+      --void     : #0C0C08;
+      --h-pad    : clamp(44px, 8vw, 130px);
+    }
+
+    html { scroll-behavior: auto; }
+
+    body {
+      /* Near-black void — sections emerge FROM the dark */
+      background: var(--void);
+      font-family: 'Instrument Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ══════════════════════════════════════════
+       PROGRESS BAR
+    ══════════════════════════════════════════ */
+    #progress {
+      position: fixed; left: 0; top: 0;
+      width: 3px; height: 0;
+      background: var(--flw-red);
+      z-index: 900; pointer-events: none;
+    }
+
+    /* ══════════════════════════════════════════
+       FIXED BRAND MARK — replaces nav label
+    ══════════════════════════════════════════ */
+    #brand-mark {
+      position: fixed;
+      top: 22px; left: var(--h-pad);
+      z-index: 800;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+    #brand-mark.is-visible { opacity: 1; pointer-events: auto; }
+
+    /* ══════════════════════════════════════════
+       HERO
+    ══════════════════════════════════════════ */
+    #hero {
+      min-height: 100svh;
+      background: var(--cream);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;              /* headline anchors to lower third */
+      padding: 88px var(--h-pad) clamp(72px, 12vh, 120px);
+      overflow: hidden;
+    }
+
+    /* Full-bleed crosshatch behind hero */
+    #hero::before {
+      content: '';
+      position: absolute; inset: 0; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M0 0 L48 48 M48 0 L0 48' fill='none' stroke='%231E1E14' stroke-width='1.4' stroke-linecap='square'/%3E%3C/svg%3E");
+      background-size: 48px 48px;
+      opacity: 0.04;
+    }
+
+    /* Small logo: top-left */
+    #hero-logo {
+      position: absolute; top: 40px; left: var(--h-pad);
+      z-index: 2;
+      animation: h-fade 0.4s ease-out 0.1s both;
+    }
+
+    /* Giant ghost mark: right of hero */
+    .hero-mark {
+      position: absolute;
+      top: 50%; right: var(--h-pad);
+      transform: translateY(-52%);
+      opacity: 0.11;
+      z-index: 1; pointer-events: none;
+      animation: h-fade 1.1s ease-out 0.55s both;
+    }
+
+    /* Content block: left-anchored */
+    .hero-content { position: relative; z-index: 2; }
+
+    .hero-eyebrow {
+      display: block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.22em;
+      color: var(--cherokee); margin-bottom: 28px;
+      animation: h-up 0.4s ease-out 0.2s both;
+    }
+
+    .hero-headline {
+      font-family: 'Gloock', Georgia, serif;
+      font-size: clamp(74px, 11.8vw, 155px);
+      font-weight: 400; line-height: 0.96;
+      letter-spacing: -0.025em;
+      color: var(--charcoal);
+      animation: h-up 1.0s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+    }
+
+    .hero-sub {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(19px, 2.2vw, 27px);
+      color: var(--lava); margin-top: 44px;
+      max-width: 500px; line-height: 1.55;
+      animation: h-up 0.55s ease-out 0.78s both;
+    }
+
+    /* Scroll cue: horizontal line */
+    .scroll-hint {
+      position: absolute; bottom: 44px; left: var(--h-pad);
+      display: flex; align-items: center; gap: 20px;
+      z-index: 2;
+      animation: h-fade 0.4s ease-out 1.35s both;
+    }
+    .scroll-line {
+      width: 48px; height: 1px; background: var(--wagon);
+      transform-origin: left center;
+      animation: scroll-pulse 2.2s ease-in-out infinite;
+    }
+    .scroll-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.22em;
+      color: var(--wagon);
+    }
+
+    @keyframes h-fade { from { opacity: 0 }            to { opacity: 1 } }
+    @keyframes h-up   { from { opacity: 0; transform: translateY(32px) } to { opacity: 1; transform: translateY(0) } }
+    @keyframes scroll-pulse {
+      0%, 100% { transform: scaleX(0.3);  opacity: 0.3; }
+      50%      { transform: scaleX(1.0);  opacity: 0.85; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #hero-logo, .hero-eyebrow, .hero-headline, .hero-sub, .scroll-hint, .hero-mark {
+        animation: none; opacity: 1; transform: none;
+      }
+      .hero-mark { opacity: 0.11; }
+    }
+
+    /* ══════════════════════════════════════════
+       CHAPTERS — pinned, scrubbed via GSAP
+    ══════════════════════════════════════════ */
+    .chapter {
+      height: 100svh;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-start;
+      padding: clamp(56px, 16vh, 140px) var(--h-pad) clamp(48px, 8vh, 88px);
+      /* Base color prevents void showing through on scroll-up scrub reversal */
+    }
+    .chapter--light  { background: #F0E8D8; }
+    .chapter--dark   { background: #1E1E14; }
+    .chapter--accent { background: #7C2020; }
+
+    /* ════════════════════════════════════════════════════════
+       ANIMATED BACKGROUND — layered radial gradient system
+    ════════════════════════════════════════════════════════ */
+
+    /* ch-bg receives the GSAP clip-path reveal (replaces ch-fill) */
+    .ch-bg {
+      position: absolute; inset: 0; z-index: 0; overflow: hidden;
+    }
+
+    /* Layers overflow parent so scale motion never exposes edges */
+    .ch-bg__layer {
+      position: absolute;
+      top: -8%; left: -8%;
+      width: 116%; height: 116%;
+      transition: opacity 3.4s cubic-bezier(0.45, 0, 0.55, 1);
+      will-change: opacity, transform;
+      animation: bg-drift var(--drift-dur, 28s) ease-in-out infinite;
+      animation-delay: var(--drift-delay, 0s);
+    }
+    @keyframes bg-drift {
+      0%,100% { transform: scale(1.00) translate( 0%,   0%); }
+      25%      { transform: scale(1.03) translate( 0.7%, -0.5%); }
+      50%      { transform: scale(1.05) translate(-0.4%,  0.7%); }
+      75%      { transform: scale(1.02) translate( 0.3%,  0.4%); }
+    }
+    .ch-bg__l1 { --drift-dur:30s; --drift-delay:  0s; opacity:1; }
+    .ch-bg__l2 { --drift-dur:26s; --drift-delay: -8s; opacity:0; }
+    .ch-bg__l3 { --drift-dur:34s; --drift-delay:-17s; opacity:0; }
+    .ch-bg__l4 { --drift-dur:28s; --drift-delay:-24s; opacity:0; }
+
+    /* ── Light chapter gradient states ── */
+    .chapter--light .ch-bg__l1 {
+      background:
+        radial-gradient(ellipse 85% 65% at 68% 38%, rgba(140,138,68,0.14) 0%, transparent 65%),
+        radial-gradient(ellipse 75% 85% at 18% 72%, rgba(74,72,72,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 95% 45% at 88% 88%, rgba(124,32,32,0.05) 0%, transparent 55%),
+        #F0E8D8;
+    }
+    .chapter--light .ch-bg__l2 {
+      background:
+        radial-gradient(ellipse 80% 75% at 32% 28%, rgba(140,138,68,0.12) 0%, transparent 65%),
+        radial-gradient(ellipse 85% 55% at 78% 60%, rgba(74,72,72,0.06) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 80% at 12% 88%, rgba(160,144,128,0.10) 0%, transparent 55%),
+        #F0E8D8;
+    }
+    .chapter--light .ch-bg__l3 {
+      background:
+        radial-gradient(ellipse 100% 60% at 50% 50%, rgba(240,232,216,0) 30%, rgba(30,30,20,0.03) 100%),
+        radial-gradient(ellipse 65% 80% at 62% 28%, rgba(140,138,68,0.09) 0%, transparent 70%),
+        radial-gradient(ellipse 80% 55% at 28% 82%, rgba(74,72,72,0.07) 0%, transparent 60%),
+        #F0E8D8;
+    }
+    .chapter--light .ch-bg__l4 {
+      background:
+        radial-gradient(ellipse 75% 62% at 55% 72%, rgba(124,32,32,0.06) 0%, transparent 65%),
+        radial-gradient(ellipse 88% 70% at 22% 32%, rgba(140,138,68,0.13) 0%, transparent 60%),
+        radial-gradient(ellipse 95% 40% at 82% 8%, rgba(30,30,20,0.03) 0%, transparent 65%),
+        #F0E8D8;
+    }
+
+    /* ── Dark chapter gradient states ── */
+    .chapter--dark .ch-bg__l1 {
+      background:
+        radial-gradient(ellipse 80% 60% at 62% 45%, rgba(124,32,32,0.10) 0%, transparent 60%),
+        radial-gradient(ellipse 90% 75% at 20% 70%, rgba(74,72,72,0.15) 0%, transparent 65%),
+        radial-gradient(ellipse 70% 50% at 80% 15%, rgba(140,138,68,0.06) 0%, transparent 55%),
+        #1E1E14;
+    }
+    .chapter--dark .ch-bg__l2 {
+      background:
+        radial-gradient(ellipse 70% 75% at 48% 55%, rgba(124,32,32,0.14) 0%, transparent 60%),
+        radial-gradient(ellipse 85% 55% at 75% 30%, rgba(140,138,68,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 70% at 15% 80%, rgba(74,72,72,0.12) 0%, transparent 65%),
+        #1E1E14;
+    }
+    .chapter--dark .ch-bg__l3 {
+      background:
+        radial-gradient(ellipse 90% 65% at 35% 32%, rgba(140,138,68,0.08) 0%, transparent 65%),
+        radial-gradient(ellipse 75% 80% at 65% 65%, rgba(124,32,32,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 55% at 88% 88%, rgba(74,72,72,0.18) 0%, transparent 55%),
+        #1E1E14;
+    }
+    .chapter--dark .ch-bg__l4 {
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 50%, rgba(124,32,32,0.06) 0%, transparent 70%),
+        radial-gradient(ellipse 100% 80% at 25% 20%, rgba(140,138,68,0.04) 0%, transparent 70%),
+        radial-gradient(ellipse 85% 65% at 78% 75%, rgba(74,72,72,0.14) 0%, transparent 60%),
+        #1E1E14;
+    }
+
+    /* ── Accent chapter gradient states ── */
+    .chapter--accent .ch-bg__l1 {
+      background:
+        radial-gradient(ellipse 75% 65% at 55% 42%, rgba(204,51,51,0.20) 0%, transparent 55%),
+        radial-gradient(ellipse 90% 80% at 18% 72%, rgba(30,30,20,0.25) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 55% at 82% 85%, rgba(30,30,20,0.20) 0%, transparent 55%),
+        #7C2020;
+    }
+    .chapter--accent .ch-bg__l2 {
+      background:
+        radial-gradient(ellipse 85% 70% at 40% 60%, rgba(204,51,51,0.16) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 60% at 72% 28%, rgba(30,30,20,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 65% 80% at 12% 85%, rgba(140,138,68,0.06) 0%, transparent 55%),
+        #7C2020;
+    }
+    .chapter--accent .ch-bg__l3 {
+      background:
+        radial-gradient(ellipse 90% 60% at 30% 35%, rgba(30,30,20,0.20) 0%, transparent 65%),
+        radial-gradient(ellipse 75% 80% at 62% 65%, rgba(204,51,51,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 55% at 85% 88%, rgba(30,30,20,0.22) 0%, transparent 55%),
+        #7C2020;
+    }
+    .chapter--accent .ch-bg__l4 {
+      background:
+        radial-gradient(ellipse 80% 70% at 48% 48%, rgba(204,51,51,0.22) 0%, transparent 55%),
+        radial-gradient(ellipse 85% 65% at 15% 25%, rgba(30,30,20,0.15) 0%, transparent 65%),
+        radial-gradient(ellipse 70% 80% at 78% 80%, rgba(30,30,20,0.18) 0%, transparent 60%),
+        #7C2020;
+    }
+
+    /* ── Prairie horizontal edge treatment ──
+       Inspired by Frank Lloyd Wright: strong earth-rooted ground plane,
+       eave shadow above. Horizontal bands, never decorative corners. */
+    .ch-bg::after {
+      content: '';
+      position: absolute; inset: 0; pointer-events: none; z-index: 1;
+      background:
+        linear-gradient(to top,    rgba(30,30,20,0.10) 0%, transparent 22%),
+        linear-gradient(to bottom, rgba(30,30,20,0.05) 0%, transparent 10%);
+    }
+
+    /* Ghost chapter number — sits inside ch-bg */
+    .ch-bignum {
+      position: absolute;
+      right: -0.04em; bottom: -0.06em;
+      font-family: 'Gloock', Georgia, serif;
+      font-size: clamp(240px, 30vw, 520px);
+      font-weight: 400; line-height: 1;
+      letter-spacing: -0.06em;
+      user-select: none; pointer-events: none;
+      will-change: transform, opacity;
+      z-index: 2;
+    }
+    .chapter--light  .ch-bignum { color: var(--charcoal); }
+    .chapter--dark   .ch-bignum { color: var(--cream); }
+    .chapter--accent .ch-bignum { color: var(--cream); }
+
+    /* ── Full-page film grain overlay ── */
+    #grain {
+      position: fixed; inset: 0;
+      z-index: 980; pointer-events: none;
+      background-repeat: repeat;
+      opacity: 0.030;
+      mix-blend-mode: overlay;
+    }
+
+    /* ══════════════════════════════════════════
+       CONTENT COLUMN
+    ══════════════════════════════════════════ */
+    .chapter-inner {
+      max-width: clamp(420px, 54%, 640px);
+      position: relative; z-index: 2; flex-shrink: 0;
+    }
+
+    /* Eyebrow label */
+    .ch-label {
+      display: block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.18em;
+      margin-bottom: 20px;
+    }
+    .chapter--light  .ch-label { color: var(--cherokee); }
+    .chapter--dark   .ch-label { color: var(--flw-red); }
+    .chapter--accent .ch-label { color: rgba(240,232,216,0.5); }
+
+    /* Headline — single block reveal; overflow hidden clips the wrap span */
+    .ch-headline {
+      font-family: 'Gloock', Georgia, serif;
+      font-size: clamp(46px, 5.8vw, 82px);
+      font-weight: 400; line-height: 1.05;
+      letter-spacing: -0.02em; margin: 0;
+      overflow: hidden;
+      padding-bottom: 0.06em; /* prevent descender clip */
+    }
+    .chapter--light  .ch-headline { color: var(--charcoal); }
+    .chapter--dark   .ch-headline { color: var(--cream); }
+    .chapter--accent .ch-headline { color: var(--cream); }
+
+    /* Single-block clip wrapper — GSAP slides this in/out */
+    .ch-hl-wrap { display: block; will-change: transform; }
+
+    /* Rule */
+    .ch-rule {
+      display: block; width: 48px; height: 2px; border: none;
+      margin: 24px 0 38px; transform-origin: left center;
+      will-change: transform;
+    }
+    .chapter--light  .ch-rule { background: var(--flw-red); }
+    .chapter--dark   .ch-rule { background: var(--flw-red); }
+    .chapter--accent .ch-rule { background: rgba(240,232,216,0.35); }
+
+    /* Body text */
+    .ch-body { display: flex; flex-direction: column; }
+    .ch-line {
+      font-family: 'Instrument Sans', system-ui, sans-serif;
+      font-size: clamp(17px, 1.85vw, 20px); line-height: 1.85;
+    }
+    .chapter--light  .ch-line { color: var(--lava); }
+    .chapter--dark   .ch-line { color: var(--wagon); }
+    .chapter--accent .ch-line { color: rgba(240,232,216,0.85); }
+    .ch-spacer { display: block; height: 0.7em; }
+
+    /* Spokes */
+    .ch-spokes { display: flex; flex-direction: column; gap: 22px; margin: 4px 0; }
+    .ch-spoke  { display: flex; align-items: stretch; gap: 18px; }
+    .ch-spoke-bar { flex-shrink: 0; width: 3px; border-radius: 2px; }
+    .chapter--light  .ch-spoke-bar { background: var(--flw-red); }
+    .chapter--dark   .ch-spoke-bar { background: var(--flw-red); }
+    .chapter--accent .ch-spoke-bar { background: rgba(240,232,216,0.4); }
+    .ch-spoke-text {
+      font-family: 'Instrument Serif', Georgia, serif; font-style: italic;
+      font-size: clamp(17px, 1.9vw, 21px); line-height: 1.65; padding: 2px 0;
+    }
+    .chapter--light  .ch-spoke-text { color: var(--lava); }
+    .chapter--dark   .ch-spoke-text { color: var(--wagon); }
+    .chapter--accent .ch-spoke-text { color: rgba(240,232,216,0.85); }
+
+    /* Continuation */
+    .ch-cont { display: flex; flex-direction: column; margin-top: 32px; }
+    .ch-cont-line {
+      font-family: 'Instrument Sans', system-ui, sans-serif;
+      font-size: clamp(17px, 1.85vw, 20px); line-height: 1.85;
+    }
+    .chapter--light  .ch-cont-line { color: var(--lava); }
+    .chapter--dark   .ch-cont-line { color: var(--wagon); }
+    .chapter--accent .ch-cont-line { color: rgba(240,232,216,0.85); }
+
+    /* Quote */
+    .ch-quote { margin-top: 48px; padding-left: 22px; }
+    .chapter--light  .ch-quote { border-left: 3px solid var(--flw-red); }
+    .chapter--dark   .ch-quote { border-left: 3px solid var(--flw-red); }
+    .chapter--accent .ch-quote { border-left: 3px solid rgba(240,232,216,0.35); }
+    .ch-quote-text {
+      font-family: 'Instrument Serif', Georgia, serif; font-style: italic;
+      font-size: clamp(18px, 2vw, 22px); line-height: 1.65; margin-bottom: 14px;
+    }
+    .chapter--light  .ch-quote-text { color: var(--charcoal); }
+    .chapter--dark   .ch-quote-text { color: var(--cream); }
+    .chapter--accent .ch-quote-text { color: var(--cream); }
+    .ch-quote-attr {
+      display: block; font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px; font-style: normal; letter-spacing: 0.05em;
+    }
+    .chapter--light  .ch-quote-attr { color: var(--wagon); }
+    .chapter--dark   .ch-quote-attr { color: var(--wagon); }
+    .chapter--accent .ch-quote-attr { color: rgba(240,232,216,0.45); }
+
+    /* ══════════════════════════════════════════
+       PRAIRIE BAND CANVAS
+    ══════════════════════════════════════════ */
+    .ch-prairie-canvas {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 1; /* above ch-bg (z:0), below chapter-inner (z:2) */
+      display: block;
+    }
+
+    /* ══════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════ */
+    #site-footer {
+      background: var(--cherokee);
+      min-height: 100svh;
+      padding: clamp(64px, 12vh, 120px) var(--h-pad);
+      display: flex; align-items: center;
+      position: relative; overflow: hidden;
+    }
+    #site-footer::before {
+      content: ''; position: absolute; inset: 0;
+      z-index: 0; pointer-events: none; opacity: 0.12;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M0 0 L48 48 M48 0 L0 48' fill='none' stroke='%23F0E8D8' stroke-width='1.8' stroke-linecap='square'/%3E%3C/svg%3E");
+      background-size: 48px 48px;
+    }
+    .footer-inner {
+      max-width: 620px; position: relative; z-index: 1;
+      display: flex; flex-direction: column; gap: 30px;
+    }
+    .footer-brand { display: flex; align-items: center; gap: 16px; }
+    .footer-wordmark { display: flex; flex-direction: column; gap: 5px; }
+    .footer-name {
+      font-family: 'Gloock', Georgia, serif;
+      font-size: 17px; letter-spacing: 0.08em; color: var(--cream); line-height: 1;
+    }
+    .footer-name span { color: rgba(240,232,216,0.45); }
+    .footer-tagline {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic; font-size: 12px; color: rgba(240,232,216,0.4);
+    }
+    .footer-rule { width: 40px; height: 1px; background: rgba(240,232,216,0.2); }
+    .footer-eyebrow {
+      display: block; font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.18em;
+      color: rgba(240,232,216,0.4); margin-bottom: 12px;
+    }
+    .footer-cta {
+      font-family: 'Instrument Serif', Georgia, serif; font-style: italic;
+      font-size: clamp(24px, 3.2vw, 36px); line-height: 1.35;
+      color: var(--cream); margin-bottom: 22px;
+    }
+    .footer-email {
+      display: inline-block; font-family: 'IBM Plex Mono', monospace;
+      font-size: 14px; color: var(--cream); text-decoration: none;
+      letter-spacing: 0.04em; padding-bottom: 4px;
+      border-bottom: 1px solid rgba(240,232,216,0.3);
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .footer-email:hover { color: #fff; border-bottom-color: var(--flw-red); }
+
+    /* ══════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════ */
+    @media (max-width: 900px) {
+      /* ch-bg stays visible on all breakpoints */
+      .chapter-inner { max-width: 100%; }
+    }
+    @media (max-width: 768px) {
+      :root { --h-pad: 28px; }
+      /* Mobile: sections auto-height, animations via simple triggers */
+      .chapter { height: auto; min-height: 100svh; }
+      .hero-mark { display: none; }
+      .hero-headline { font-size: clamp(52px, 13vw, 80px); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="progress" aria-hidden="true"></div>
+  <div id="brand-mark" aria-label="C-Level Lens"></div>
+
+  <!-- ══════════════════════════════════════════
+       HERO
+  ══════════════════════════════════════════ -->
+  <section id="hero" aria-labelledby="hero-heading">
+    <div id="hero-logo" aria-label="C-Level Lens logo"></div>
+    <div class="hero-mark" id="hero-big-mark" aria-hidden="true"></div>
+    <div class="hero-content">
+      <span class="hero-eyebrow">A diagnostic for executive teams</span>
+      <h1 class="hero-headline" id="hero-heading">Make the<br>invisible<br>visible</h1>
+      <p class="hero-sub">Eight observations about why capable businesses still feel hard to run.</p>
+    </div>
+    <div class="scroll-hint" aria-hidden="true">
+      <span class="scroll-line"></span>
+      <span class="scroll-label">Scroll</span>
+    </div>
+  </section>
+
+  <main id="chapters" aria-label="C-Level Lens observations"></main>
+
+  <!-- ══════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════ -->
+  <footer id="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div id="footer-logo" aria-label="C-Level Lens logo"></div>
+        <div class="footer-wordmark">
+          <span class="footer-name">C-LEVEL <span>LENS</span></span>
+          <span class="footer-tagline">Make the invisible visible</span>
+        </div>
+      </div>
+      <div class="footer-rule"></div>
+      <div>
+        <span class="footer-eyebrow">Now enrolling pilot clients</span>
+        <p class="footer-cta">Ready to see what&rsquo;s<br>actually happening?</p>
+        <a href="mailto:rjericho@gmail.com" class="footer-email">rjericho@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  /* ════════════════════════════════════════════════════════
+     DATA
+  ════════════════════════════════════════════════════════ */
+  const CARDS = [
+    {
+      id:'ch-0', num:'01', label:'THE REALITY', variant:'light',
+      headline:'Your strategy\nisn\u2019t the problem',
+      body:['The strategy makes sense.','The team is capable.','Everyone\u2019s working hard.','','So why does running the business still feel this heavy?'],
+      quote:{ text:'\u201cEvery system is perfectly designed to get the results it gets.\u201d', attr:'\u2014 W. Edwards Deming' }
+    },
+    {
+      id:'ch-1', num:'02', label:'THE TRUTH', variant:'dark',
+      headline:'Nobody\u2019s failing.\nThe system is.',
+      body:['It\u2019s not that sales needs to try harder.','It\u2019s not that operations dropped the ball.','It\u2019s not a talent problem.','','It\u2019s that the way your business actually runs has quietly drifted from what you intended.']
+    },
+    {
+      id:'ch-2', num:'03', label:'WHERE IT LIVES', variant:'light',
+      headline:'It\u2019s in\nthe handoffs',
+      body:['Sales closes the deal. Delivery gets a work order \u2014 but not the context.','One team optimizes for speed. Another for risk.','Incentives reward the department, not the outcome.','','Nobody\u2019s making a mistake.','But every handoff loses a little meaning \u2014 and a little margin.'],
+      quote:{ text:'\u201cShow me the incentive, and I\u2019ll show you the outcome.\u201d', attr:'\u2014 Charlie Munger' }
+    },
+    {
+      id:'ch-3', num:'04', label:'WHAT IT FEELS LIKE', variant:'accent',
+      headline:'You know\nthe feeling',
+      spokes:['\u201cWhy are we touching this file again?\u201d','\u201cDidn\u2019t we already check that?\u201d','\u201cWhy does every handoff reset the clock?\u201d'],
+      continuation:['You start wondering why you\u2019re the only one who sees the whole picture.','And why running a successful business feels like pushing a boulder uphill.']
+    },
+    {
+      id:'ch-4', num:'05', label:'THE COST', variant:'dark',
+      headline:'The question isn\u2019t\nwhether it works',
+      body:['It\u2019s what it costs every time it does.','','Margin that should be higher.','Growth that takes more force than it used to.','Your time spent patching, translating, and re-aligning \u2014 instead of building what\u2019s next.']
+    },
+    {
+      id:'ch-5', num:'06', label:'C-LEVEL LENS\u2122', variant:'light',
+      headline:'Make the\ninvisible visible',
+      body:['C-Level Lens\u2122 goes inside your business and surfaces where profit is actually leaking.','','Not how the org chart says it should work.','Not how the process docs describe it.','','How strategy, incentives, decisions, and daily work actually interact \u2014 and where they quietly work against each other.']
+    },
+    {
+      id:'ch-6', num:'07', label:'THE PROCESS', variant:'dark',
+      headline:'Clarity\nbefore action',
+      body:['Over roughly 30 days, we make clear:'],
+      spokes:['How your priorities are being interpreted across functions','Where handoffs lose meaning','Which incentives point in the wrong direction','Where your attention is compensating for gaps in the system'],
+      continuation:['No fixing yet. Just clarity.']
+    },
+    {
+      id:'ch-7', num:'08', label:'WHAT CHANGES', variant:'accent',
+      headline:'The business\nstops fighting itself',
+      body:['Friction becomes structural, not personal.','A small set of high-leverage changes becomes obvious.','The team starts pulling in the same direction \u2014 without you holding it together.','','The business doesn\u2019t just work.','It works the way you always intended.']
+    }
+  ];
+
+  /* ════════════════════════════════════════════════════════
+     LOGO SVG
+  ════════════════════════════════════════════════════════ */
+  function logoSVG(px, uid) {
+    /* Matches logo_transparent.png exactly:
+       6px charcoal border → 3px cream gap → Cherokee Red L (6px bars)
+       → 3px cream gap → Ochre L (5px bars) → 3px cream gap
+       → FLW Red upper-right quadrant → two-layer crosshatch */
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true" focusable="false" shape-rendering="geometricPrecision">
+<defs>
+  <pattern id="lpA${uid}" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
+    <line x1="-1" y1="-1" x2="11" y2="11" stroke="#F0E8D8" stroke-width="1.2"/>
+  </pattern>
+  <pattern id="lpB${uid}" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
+    <line x1="11" y1="-1" x2="-1" y2="11" stroke="#F0E8D8" stroke-width="1.2"/>
+  </pattern>
+</defs>
+<rect x="0"  y="0"  width="64" height="64" fill="#1E1E14"/>
+<rect x="6"  y="6"  width="52" height="52" fill="#F0E8D8"/>
+<rect x="9"  y="6"  width="6"  height="52" fill="#7C2020"/>
+<rect x="9"  y="52" width="49" height="6"  fill="#7C2020"/>
+<rect x="18" y="6"  width="5"  height="40" fill="#8C8A44"/>
+<rect x="18" y="46" width="37" height="5"  fill="#8C8A44"/>
+<rect x="26" y="6"  width="32" height="40" fill="#CC3333"/>
+<rect x="26" y="6"  width="32" height="40" fill="url(#lpA${uid})" opacity="0.28"/>
+<rect x="26" y="6"  width="32" height="40" fill="url(#lpB${uid})" opacity="0.28"/>
+</svg>`;
+  }
+
+  /* ════════════════════════════════════════════════════════
+     RENDER
+  ════════════════════════════════════════════════════════ */
+
+  /* Headline: single-block reveal — whole headline lifts/drops as one unit */
+  function buildHeadline(text) {
+    const html = text.split('\n').join('<br>');
+    return `<h2 class="ch-headline"><span class="ch-hl-wrap">${html}</span></h2>`;
+  }
+
+  function buildBody(lines) {
+    if (!lines?.length) return '';
+    return '<div class="ch-body">' + lines.map(l =>
+      l === '' ? '<span class="ch-spacer" aria-hidden="true"></span>'
+               : `<p class="ch-line">${l}</p>`
+    ).join('') + '</div>';
+  }
+
+  function buildSpokes(sp) {
+    if (!sp?.length) return '';
+    return '<div class="ch-spokes">' + sp.map(s =>
+      `<div class="ch-spoke"><span class="ch-spoke-bar" aria-hidden="true"></span><p class="ch-spoke-text">${s}</p></div>`
+    ).join('') + '</div>';
+  }
+
+  function buildCont(lines) {
+    if (!lines?.length) return '';
+    return '<div class="ch-cont">' + lines.map(l =>
+      l === '' ? '<span class="ch-spacer" aria-hidden="true"></span>'
+               : `<p class="ch-cont-line">${l}</p>`
+    ).join('') + '</div>';
+  }
+
+  function buildQuote(q) {
+    if (!q) return '';
+    return `<blockquote class="ch-quote"><p class="ch-quote-text">${q.text}</p><cite class="ch-quote-attr">${q.attr}</cite></blockquote>`;
+  }
+
+  function renderCards() {
+    document.getElementById('chapters').innerHTML = CARDS.map(c => `
+<section class="chapter chapter--${c.variant}" id="${c.id}" aria-label="${c.label}">
+
+  <!-- Animated gradient background — GSAP clip-path reveals this -->
+  <div class="ch-bg" aria-hidden="true">
+    <div class="ch-bg__layer ch-bg__l1"></div>
+    <div class="ch-bg__layer ch-bg__l2"></div>
+    <div class="ch-bg__layer ch-bg__l3"></div>
+    <div class="ch-bg__layer ch-bg__l4"></div>
+    <span class="ch-bignum">${c.num}</span>
+  </div>
+
+  <!-- Content -->
+  <div class="chapter-inner">
+    <span class="ch-label">${c.num} \u2014 ${c.label}</span>
+    ${buildHeadline(c.headline)}
+    <hr class="ch-rule">
+    ${buildBody(c.body)}${buildSpokes(c.spokes)}${buildCont(c.continuation)}${buildQuote(c.quote)}
+  </div>
+
+</section>`).join('\n');
+  }
+
+  /* ════════════════════════════════════════════════════════
+     ANIMATIONS
+     Philosophy:
+     — No CSS js-anim class. All initial states via gsap.set().
+     — Desktop: PIN + SCRUB. Your scroll wheel drives every reveal.
+       Sections emerge from the near-black void as a choreographed
+       sequence: color fill sweeps in → number rises → headline lines
+       shoot up → content materializes.
+     — Mobile: simple once-triggered animations (no pin).
+     — Reduced-motion: skip entirely, everything visible.
+  ════════════════════════════════════════════════════════ */
+  function initAnimations() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try {
+      if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+      gsap.registerPlugin(ScrollTrigger);
+    } catch(e) { return; }
+
+    requestAnimationFrame(() => {
+      try { _setupAnimations(); } catch(e) {
+        console.warn('C-Level Lens: animation setup failed', e);
+      }
+    });
+  }
+
+  function _setupAnimations() {
+    const isDesktop = window.innerWidth > 900;
+
+    /* ── Progress bar ── */
+    gsap.to('#progress', {
+      height: '100vh', ease: 'none',
+      scrollTrigger: { trigger: 'body', start: 'top top', end: 'bottom bottom', scrub: true }
+    });
+
+    /* ── Brand mark appears after hero ── */
+    ScrollTrigger.create({
+      trigger: '#hero', start: 'bottom top',
+      onEnter:     () => document.getElementById('brand-mark').classList.add('is-visible'),
+      onLeaveBack: () => document.getElementById('brand-mark').classList.remove('is-visible')
+    });
+
+    /* ── Clip-path constants ── */
+    /* Diagonal polygon for accent sections: parallelogram sweeps left→right */
+    const DIAG_START = 'polygon(0% 0%, 0% 0%, 18% 100%, 0% 100%)';
+    const DIAG_END   = 'polygon(0% 0%, 100% 0%, 118% 100%, 0% 100%)';
+    const FULL_INSET = 'inset(0 0% 0 0%)';
+
+    /* ── Per-section ── */
+    document.querySelectorAll('.chapter').forEach(ch => {
+      try {
+        const bg        = ch.querySelector('.ch-bg');
+        const bignum    = ch.querySelector('.ch-bignum');
+        const label     = ch.querySelector('.ch-label');
+        const hlWrap    = ch.querySelector('.ch-hl-wrap');
+        const rule      = ch.querySelector('.ch-rule');
+        const lines     = [...ch.querySelectorAll('.ch-line')];
+        const spokes    = [...ch.querySelectorAll('.ch-spoke')];
+        const contLines = [...ch.querySelectorAll('.ch-cont-line')];
+        const quote     = ch.querySelector('.ch-quote');
+
+        const isLight  = ch.classList.contains('chapter--light');
+        const isAccent = ch.classList.contains('chapter--accent');
+        const isDark   = !isLight && !isAccent;
+
+        const numTargetOp = isLight ? 0.22 : isAccent ? 0.36 : 0.28;
+
+        /* ════════════════════════════════════════════════
+           INITIAL STATES — vary by variant
+           Light : fill drapes DOWN  (inset top→bottom)  number slides from right
+           Dark  : fill RISES UP     (inset bottom→top)  number fades+scales,  headline drops from top
+           Accent: fill DIAGONAL CUT (polygon parallelogram) number blasts in with overshoot
+        ════════════════════════════════════════════════ */
+        if (isLight) {
+          if (bg)      gsap.set(bg,      { clipPath: 'inset(0 0 100% 0)' });
+          if (bignum)  gsap.set(bignum,  { opacity: 0, x: 55, transformOrigin: 'right bottom' });
+          if (hlWrap)  gsap.set(hlWrap,  { y: '110%' });
+          if (lines.length)     gsap.set(lines,     { opacity: 0, y: 20 });
+          if (spokes.length)    gsap.set(spokes,    { opacity: 0, x: -44 });
+          if (contLines.length) gsap.set(contLines, { opacity: 0, y: 14 });
+        } else if (isDark) {
+          if (bg)      gsap.set(bg,      { clipPath: 'inset(100% 0 0 0)' });
+          if (bignum)  gsap.set(bignum,  { opacity: 0, scale: 0.85, transformOrigin: 'center center' });
+          if (hlWrap)  gsap.set(hlWrap,  { y: '-110%' });  /* drops from top */
+          if (lines.length)     gsap.set(lines,     { opacity: 0, x: 44 });  /* enter from right */
+          if (spokes.length)    gsap.set(spokes,    { opacity: 0, x: 44 });
+          if (contLines.length) gsap.set(contLines, { opacity: 0, x: 28 });
+        } else { /* accent */
+          if (bg)      gsap.set(bg,      { clipPath: DIAG_START });
+          if (bignum)  gsap.set(bignum,  { opacity: 0, scale: 1.28, transformOrigin: 'right bottom' });
+          if (hlWrap)  gsap.set(hlWrap,  { y: '110%' });
+          if (lines.length)     gsap.set(lines,     { opacity: 0, y: 20 });
+          if (spokes.length)    gsap.set(spokes,    { opacity: 0, x: -44 });
+          if (contLines.length) gsap.set(contLines, { opacity: 0, y: 14 });
+        }
+
+        /* Common initial states */
+        if (label) gsap.set(label, { opacity: 0, y: 12 });
+        if (rule)  gsap.set(rule,  { scaleX: 0, transformOrigin: 'left center' });
+        if (quote) gsap.set(quote, { opacity: 0 });
+
+        if (isDesktop) {
+          /* ════════════════════════════════════════════════
+             DESKTOP — PINNED SCRUB (100vh travel per section)
+             Three distinct choreographies:
+             LIGHT  — curtain drapes down  → number drifts in from right  → headline rises
+             DARK   — floor rises up       → number blooms from center    → headline drops
+             ACCENT — diagonal slash       → number blasts with overshoot → headline rockets
+          ════════════════════════════════════════════════ */
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: ch, start: 'top top', end: '+=220%',
+              pin: true, scrub: 0.6, anticipatePin: 1
+            }
+          });
+
+          if (isLight) {
+            /* ── LIGHT: Drape Down ── */
+            /* Fill falls from top like a curtain */
+            if (bg)      tl.to(bg,      { clipPath: 'inset(0 0 0% 0)', ease: 'power2.inOut', duration: 0.44 }, 0.00);
+            /* Number drifts in from the right */
+            if (bignum)  tl.to(bignum,  { opacity: numTargetOp, x: 0, ease: 'power3.out', duration: 0.40 }, 0.18);
+            if (label)   tl.to(label,   { opacity: 1, y: 0, ease: 'power2.out', duration: 0.13 }, 0.40);
+            /* Headline rises from below clip */
+            if (hlWrap)  tl.to(hlWrap,  { y: '0%', ease: 'power3.out', duration: 0.28 }, 0.42);
+            if (rule)    tl.to(rule,    { scaleX: 1, ease: 'power2.inOut', duration: 0.13 }, 0.57);
+            if (lines.length)  tl.to(lines,  { opacity: 1, y: 0, stagger: 0.05, ease: 'power2.out', duration: 0.26 }, 0.62);
+            if (spokes.length) tl.to(spokes, { opacity: 1, x: 0, stagger: 0.09, ease: 'power3.out', duration: 0.27 }, 0.66);
+
+          } else if (isDark) {
+            /* ── DARK: Rise Up ── */
+            /* Fill erupts from the bottom */
+            if (bg)      tl.to(bg,      { clipPath: 'inset(0% 0 0 0)', ease: 'expo.inOut', duration: 0.46 }, 0.00);
+            /* Number blooms from its own centre */
+            if (bignum)  tl.to(bignum,  { opacity: numTargetOp, scale: 1, ease: 'power3.out', duration: 0.40 }, 0.20);
+            if (label)   tl.to(label,   { opacity: 1, y: 0, ease: 'power2.out', duration: 0.13 }, 0.42);
+            /* Headline drops in from above the clip — weighty, sudden */
+            if (hlWrap)  tl.to(hlWrap,  { y: '0%', ease: 'power4.out', duration: 0.26 }, 0.44);
+            if (rule)    tl.to(rule,    { scaleX: 1, ease: 'power2.inOut', duration: 0.13 }, 0.57);
+            /* Content enters from right */
+            if (lines.length)  tl.to(lines,  { opacity: 1, x: 0, stagger: 0.05, ease: 'power2.out', duration: 0.26 }, 0.62);
+            if (spokes.length) tl.to(spokes, { opacity: 1, x: 0, stagger: 0.09, ease: 'power3.out', duration: 0.27 }, 0.66);
+
+          } else { /* accent */
+            /* ── ACCENT: Diagonal Slash ── */
+            /* Fill knifes across as a parallelogram */
+            if (bg)      tl.to(bg,      { clipPath: DIAG_END, ease: 'power2.inOut', duration: 0.42 }, 0.00);
+            /* Number blasts in with elastic overshoot */
+            if (bignum)  tl.to(bignum,  { opacity: numTargetOp, scale: 1, ease: 'back.out(1.6)', duration: 0.48 }, 0.18);
+            if (label)   tl.to(label,   { opacity: 1, y: 0, ease: 'power2.out', duration: 0.12 }, 0.38);
+            /* Headline rockets up — faster and punchier */
+            if (hlWrap)  tl.to(hlWrap,  { y: '0%', ease: 'power4.out', duration: 0.22 }, 0.41);
+            if (rule)    tl.to(rule,    { scaleX: 1, ease: 'power2.inOut', duration: 0.12 }, 0.52);
+            if (lines.length)  tl.to(lines,  { opacity: 1, y: 0, stagger: 0.05, ease: 'power2.out', duration: 0.25 }, 0.57);
+            if (spokes.length) tl.to(spokes, { opacity: 1, x: 0, stagger: 0.09, ease: 'power3.out', duration: 0.27 }, 0.61);
+          }
+
+          /* Continuation and quote are common across all variants */
+          const contPos = Math.max(0.72, (spokes.length > 0 ? 0.61 + spokes.length * 0.09 + 0.04 : 0.68));
+          if (contLines.length)
+            tl.to(contLines, { opacity: 1, y: 0, x: 0, stagger: 0.07, ease: 'power1.out', duration: 0.22 }, contPos);
+          if (quote)
+            tl.to(quote,     { opacity: 1, ease: 'power1.out', duration: 0.15 }, 0.88);
+
+          /* Stick: hold fully-revealed for ~65% of scroll travel before unpinning */
+          tl.to({}, { duration: 0.01 }, 2.8);
+
+        } else {
+          /* ════════════════════════════════════════════════
+             MOBILE — simple once-triggered (no pin)
+          ════════════════════════════════════════════════ */
+          const st = { trigger: ch, start: 'top 78%', once: true };
+          const bgEnd = isLight ? 'inset(0 0 0% 0)' : isDark ? 'inset(0% 0 0 0)' : DIAG_END;
+
+          if (bg)      gsap.to(bg,      { clipPath: bgEnd, duration: 0.9, ease: 'power2.inOut', scrollTrigger: st });
+          if (bignum)  gsap.to(bignum,  { opacity: numTargetOp, x: 0, y: 0, scale: 1, duration: 1.2, ease: 'power3.out', delay: 0.15, scrollTrigger: st });
+          if (label)   gsap.to(label,   { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out', delay: 0.25, scrollTrigger: st });
+          if (hlWrap)  gsap.to(hlWrap,  { y: '0%', duration: 0.7, ease: 'power3.out', delay: 0.30, scrollTrigger: st });
+          if (rule)    gsap.to(rule,    { scaleX: 1, duration: 0.5, ease: 'power2.inOut', delay: 0.55, scrollTrigger: st });
+          if (lines.length)  gsap.to(lines,  { opacity: 1, x: 0, y: 0, stagger: 0.08, duration: 0.5, ease: 'power2.out', delay: 0.60, scrollTrigger: st });
+          if (spokes.length) gsap.to(spokes, { opacity: 1, x: 0, stagger: 0.12, duration: 0.55, ease: 'power3.out', delay: 0.66, scrollTrigger: st });
+          if (contLines.length) gsap.to(contLines, { opacity: 1, x: 0, y: 0, stagger: 0.08, duration: 0.45, ease: 'power1.out', delay: 0.76, scrollTrigger: st });
+          if (quote)   gsap.to(quote,   { opacity: 1, duration: 0.5, ease: 'power1.out', delay: 0.88, scrollTrigger: st });
+        }
+
+      } catch(sectionErr) {
+        try {
+          const bg = ch.querySelector('.ch-bg');
+          if (bg) gsap.set(bg, { clipPath: 'inset(0 0% 0 0%)' });
+        } catch(e) {}
+      }
+    });
+
+    document.fonts.ready.then(() => { try { ScrollTrigger.refresh(); } catch(e) {} });
+  }
+
+  /* ════════════════════════════════════════════════════════
+     GRAIN OVERLAY — canvas-generated film noise tile
+  ════════════════════════════════════════════════════════ */
+  function initGrainOverlay() {
+    const s = 256;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = s;
+    const ctx = canvas.getContext('2d');
+    const imageData = ctx.createImageData(s, s);
+    let seed = 42;
+    function lcg() { seed = (seed * 1664525 + 1013904223) & 0xffffffff; return (seed >>> 0) / 4294967296; }
+    for (let i = 0; i < imageData.data.length; i += 4) {
+      const v = Math.floor(lcg() * 255);
+      imageData.data[i] = imageData.data[i+1] = imageData.data[i+2] = v;
+      imageData.data[i+3] = 255;
+    }
+    ctx.putImageData(imageData, 0, 0);
+    const grain = document.createElement('div');
+    grain.id = 'grain';
+    grain.style.backgroundImage = `url('${canvas.toDataURL('image/png')}')`;
+    document.body.appendChild(grain);
+  }
+
+  /* ════════════════════════════════════════════════════════
+     BACKGROUND CYCLER — slow opacity cycling between gradient layers
+  ════════════════════════════════════════════════════════ */
+  function initBgCycler() {
+    document.querySelectorAll('.chapter').forEach(ch => {
+      const layers = [...ch.querySelectorAll('.ch-bg__layer')];
+      if (layers.length < 2) return;
+      let active = 0;
+      let timer = null;
+      function cycle() {
+        const next = (active + 1) % layers.length;
+        gsap.to(layers[active], { opacity: 0, duration: 3.5, ease: 'power1.inOut' });
+        gsap.to(layers[next],   { opacity: 1, duration: 3.5, ease: 'power1.inOut' });
+        active = next;
+      }
+      const obs = new IntersectionObserver(entries => {
+        if (entries[0].isIntersecting) {
+          if (!timer) timer = setInterval(cycle, 7000);
+        } else {
+          if (timer) { clearInterval(timer); timer = null; }
+        }
+      }, { threshold: 0.2 });
+      obs.observe(ch);
+    });
+  }
+
+  /* ════════════════════════════════════════════════════════
+     PRAIRIE BANDS — 8 unique FLW-inspired patterns per chapter
+     Color palette morphs smoothly between chapter variants
+     as the reader scrolls through each transition.
+  ════════════════════════════════════════════════════════ */
+  function initPrairieBands() {
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const TAU = Math.PI * 2;
+    let animTime = 0, lastTS = 0;
+    const drawFns = [];
+
+    /* ── Color palettes per variant ── */
+    const PAL = {
+      light:  { outer:[198,182,155], inner:[145,118,68],  diamond:[132,104,50],
+                came:[30,30,20],     pier:[74,72,72],     solder:[80,70,50]   },
+      dark:   { outer:[218,202,175], inner:[200,178,148], diamond:[188,158,122],
+                came:[240,232,216],  pier:[180,164,148],  solder:[200,185,165]},
+      accent: { outer:[225,205,182], inner:[215,182,152], diamond:[204,168,132],
+                came:[240,232,216],  pier:[200,180,165],  solder:[220,195,175]}
+    };
+
+    function lerp3(a, b, t) {
+      return [Math.round(a[0]+(b[0]-a[0])*t), Math.round(a[1]+(b[1]-a[1])*t), Math.round(a[2]+(b[2]-a[2])*t)];
+    }
+    function blendPal(from, to, t) {
+      return { outer:lerp3(from.outer,to.outer,t), inner:lerp3(from.inner,to.inner,t),
+               diamond:lerp3(from.diamond,to.diamond,t), came:lerp3(from.came,to.came,t),
+               pier:lerp3(from.pier,to.pier,t), solder:lerp3(from.solder,to.solder,t) };
+    }
+
+    /* ══════════════════════════════════════════════════════
+       PATTERN 0 — Prairie Grid
+       Classic 4H × 3V came grid, diamonds in interior cells.
+    ══════════════════════════════════════════════════════ */
+    function drawPrairieGrid(ctx, CW, CH, t, p, pal) {
+      const hY = [0.17,0.38,0.62,0.83].map((f,i) =>
+        f*CH + [-20,-16,-18,-14][i]*p + Math.sin(t*0.40+f*TAU)*18);
+      const vX = [0.28,0.55,0.80].map((f,i) =>
+        f*CW + [22,-18,16][i]*p + Math.sin(t*0.32+f*TAU)*24);
+      const rowY=[0,...hY,CH], colX=[0,...vX,CW];
+      const cellDef=[
+        [['o',0.07],['o',0.10],['o',0.10],['o',0.07]],
+        [['o',0.12],['i',0.20],['i',0.20],['o',0.12]],
+        [['o',0.14],['i',0.26],['i',0.26],['o',0.14]],
+        [['o',0.12],['i',0.20],['i',0.20],['o',0.12]],
+        [['o',0.07],['o',0.10],['o',0.10],['o',0.07]]
+      ];
+      for (let r=0;r<5;r++) for (let c=0;c<4;c++) {
+        const [zone,a]=cellDef[r][c];
+        ctx.fillStyle=`rgba(${zone==='i'?pal.inner:pal.outer},${a})`;
+        ctx.fillRect(colX[c],rowY[r],colX[c+1]-colX[c],rowY[r+1]-rowY[r]);
+      }
+      [[1,1],[1,2],[2,1],[2,2],[3,1],[3,2]].forEach(([r,c]) => {
+        const pcx=(colX[c]+colX[c+1])*0.5, pcy=(rowY[r]+rowY[r+1])*0.5;
+        const hs=Math.min(colX[c+1]-colX[c],rowY[r+1]-rowY[r])*0.22;
+        ctx.save(); ctx.translate(pcx,pcy); ctx.rotate(Math.PI/4);
+        ctx.fillStyle=`rgba(${pal.diamond},${Math.min(0.36,cellDef[r][c][1]*1.6)})`;
+        ctx.fillRect(-hs,-hs,hs*2,hs*2); ctx.restore();
+      });
+      hY.forEach((y,i) => {
+        ctx.beginPath(); ctx.lineWidth=[2.0,1.8,2.0,1.6][i]; ctx.lineCap='butt';
+        ctx.strokeStyle=`rgba(${pal.came},${[0.11,0.10,0.12,0.09][i]})`;
+        ctx.moveTo(-CW*0.1,y); ctx.lineTo(CW*1.1,y); ctx.stroke();
+      });
+      vX.forEach((x,i) => {
+        ctx.beginPath(); ctx.lineWidth=[1.4,1.4,1.0][i]; ctx.lineCap='butt';
+        ctx.strokeStyle=`rgba(${pal.pier},${[0.09,0.08,0.07][i]})`;
+        ctx.moveTo(x,-CH*0.1); ctx.lineTo(x,CH*1.1); ctx.stroke();
+      });
+      hY.forEach(y => vX.forEach(x => {
+        ctx.beginPath(); ctx.arc(x,y,2.4,0,TAU);
+        ctx.fillStyle=`rgba(${pal.solder},0.30)`; ctx.fill();
+      }));
+    }
+
+    /* ══════════════════════════════════════════════════════
+       PATTERN 1 — Tree of Life
+       5 tall vertical trunks, branching partial horizontals
+       at organic heights — like FLW's tree-of-life windows.
+    ══════════════════════════════════════════════════════ */
+    function drawTreeOfLife(ctx, CW, CH, t, p, pal) {
+      const trunkX = [0.12,0.28,0.50,0.72,0.88].map((f,i) =>
+        f*CW + Math.sin(t*0.28+i*1.3)*16);
+      const branches = [
+        {yf:0.11, x0f:0.00, x1f:0.44},
+        {yf:0.24, x0f:0.22, x1f:0.78},
+        {yf:0.38, x0f:0.44, x1f:1.00},
+        {yf:0.52, x0f:0.10, x1f:0.62},
+        {yf:0.65, x0f:0.32, x1f:0.90},
+        {yf:0.78, x0f:0.00, x1f:0.52},
+        {yf:0.90, x0f:0.52, x1f:1.00}
+      ].map((b,i) => ({
+        y:  b.yf*CH + Math.sin(t*0.33+i*0.9)*14,
+        x0: b.x0f*CW, x1: b.x1f*CW, a: 0.10+i%3*0.01
+      }));
+
+      /* Panel fills between trunk columns and branch rows */
+      const colX=[0,...trunkX,CW];
+      const allY=[0,...branches.map(b=>b.y),CH].sort((a,b)=>a-b);
+      for (let c=0;c<colX.length-1;c++) {
+        const px0=colX[c],px1=colX[c+1]; if(px1<=px0) continue;
+        const isCentral=(c===2||c===3);
+        for (let r=0;r<allY.length-1;r++) {
+          const py0=allY[r],py1=allY[r+1]; if(py1<=py0) continue;
+          const frac=(py1-py0)/CH;
+          const a=isCentral?Math.min(0.20,frac*0.65):Math.min(0.11,frac*0.45);
+          ctx.fillStyle=`rgba(${isCentral?pal.inner:pal.outer},${a})`;
+          ctx.fillRect(px0,py0,px1-px0,py1-py0);
+        }
+      }
+      /* Diamond accents at selected branch/trunk crossings */
+      [[0,2],[1,1],[2,3],[3,2],[4,4],[5,1],[6,3]].forEach(([bi,ti]) => {
+        if (ti>=trunkX.length||!branches[bi]) return;
+        const nx=trunkX[ti], ny=branches[bi].y;
+        if (nx<branches[bi].x0||nx>branches[bi].x1) return;
+        ctx.save(); ctx.translate(nx,ny); ctx.rotate(Math.PI/4);
+        ctx.fillStyle=`rgba(${pal.diamond},0.28)`;
+        ctx.fillRect(-10,-10,20,20); ctx.restore();
+      });
+      /* Trunks */
+      trunkX.forEach((x,i) => {
+        const lw=[1.2,1.6,2.0,1.6,1.2][i], a=[0.08,0.10,0.12,0.10,0.08][i];
+        ctx.beginPath(); ctx.lineWidth=lw; ctx.lineCap='butt';
+        ctx.strokeStyle=`rgba(${pal.pier},${a})`;
+        ctx.moveTo(x,-CH*0.1); ctx.lineTo(x,CH*1.1); ctx.stroke();
+      });
+      /* Branches — faded ends */
+      branches.forEach(b => {
+        const g=ctx.createLinearGradient(b.x0,0,b.x1,0);
+        g.addColorStop(0.00,`rgba(${pal.came},0)`);
+        g.addColorStop(0.08,`rgba(${pal.came},${b.a})`);
+        g.addColorStop(0.92,`rgba(${pal.came},${b.a})`);
+        g.addColorStop(1.00,`rgba(${pal.came},0)`);
+        ctx.beginPath(); ctx.lineWidth=1.2; ctx.lineCap='butt';
+        ctx.strokeStyle=g; ctx.moveTo(b.x0,b.y); ctx.lineTo(b.x1,b.y); ctx.stroke();
+      });
+      /* Solder nodes at branch/trunk intersections */
+      trunkX.forEach(x => branches.forEach(b => {
+        if (x<b.x0||x>b.x1) return;
+        ctx.beginPath(); ctx.arc(x,b.y,2.2,0,TAU);
+        ctx.fillStyle=`rgba(${pal.solder},0.28)`; ctx.fill();
+      }));
+    }
+
+    /* ══════════════════════════════════════════════════════
+       PATTERN 2 — Stepped Transom
+       Rows of panels with stair-stepped profiles — the
+       signature FLW geometric stepping motif.
+    ══════════════════════════════════════════════════════ */
+    function drawSteppedTransom(ctx, CW, CH, t, p, pal) {
+      const COLS=6, colW=CW/COLS;
+      const rowCY=[0.27,0.54,0.78].map((f,i)=>
+        f*CH + Math.sin(t*0.36+i*1.4)*15 + (i%2===0?-1:1)*p*10);
+      const STEP=22;
+      rowCY.forEach((cy,ri) => {
+        for (let c=0;c<COLS;c++) {
+          const sx0=c*colW, stepOff=c%2===0?-STEP*0.5:STEP*0.5;
+          const cellH=50, py0=cy+stepOff-cellH*0.5;
+          const isAlt=c%2===0, isMid=ri===1;
+          const rgb=(isAlt&&isMid)?pal.inner:pal.outer;
+          const a=(isAlt&&isMid)?0.20:0.11;
+          ctx.fillStyle=`rgba(${rgb},${a})`;
+          ctx.fillRect(sx0,py0,colW,cellH);
+          ctx.beginPath(); ctx.rect(sx0,py0,colW,cellH);
+          ctx.lineWidth=1.1; ctx.strokeStyle=`rgba(${pal.came},0.08)`; ctx.stroke();
+        }
+        /* Stepped came profile across the row */
+        ctx.beginPath(); ctx.lineWidth=1.8; ctx.lineCap='square';
+        ctx.strokeStyle=`rgba(${pal.came},0.11)`;
+        ctx.moveTo(0, cy-STEP*0.5);
+        for (let c=0;c<COLS;c++) {
+          const x0=c*colW, x1=(c+1)*colW;
+          const y0=cy+(c%2===0?-STEP*0.5:STEP*0.5);
+          const y1=cy+(c%2===0?STEP*0.5:-STEP*0.5);
+          ctx.lineTo(x1,y0);
+          if (c<COLS-1) ctx.lineTo(x1,y1);
+        }
+        ctx.stroke();
+      });
+      /* Vertical dividers */
+      for (let c=1;c<COLS;c++) {
+        const x=c*colW+Math.sin(t*0.28+c*0.6)*14;
+        ctx.beginPath(); ctx.lineWidth=0.9; ctx.lineCap='butt';
+        ctx.strokeStyle=`rgba(${pal.pier},0.07)`;
+        ctx.moveTo(x,-CH*0.05); ctx.lineTo(x,CH*1.05); ctx.stroke();
+      }
+      /* Small diamond at each step apex */
+      rowCY.forEach(cy => {
+        for (let c=0;c<COLS;c++) {
+          const nx=(c+0.5)*colW, ny=cy+(c%2===0?-STEP*0.5:STEP*0.5);
+          ctx.save(); ctx.translate(nx,ny); ctx.rotate(Math.PI/4);
+          ctx.fillStyle=`rgba(${pal.diamond},0.22)`;
+          ctx.fillRect(-8,-8,16,16); ctx.restore();
+        }
+      });
+    }
+
+    /* ══════════════════════════════════════════════════════
+       PATTERN 3 — Medallion
+       Concentric rectangular frames radiating from a
+       slowly shifting center — layered Prairie geometry.
+    ══════════════════════════════════════════════════════ */
+    function drawMedallion(ctx, CW, CH, t, p, pal) {
+      const cx=CW*0.52+Math.sin(t*0.22)*18;
+      const cy=CH*0.48+Math.sin(t*0.28+1.1)*14+p*(-14);
+      const rings=[
+        {rx:0.09,ry:0.07,a:0.28,z:'i'},
+        {rx:0.19,ry:0.15,a:0.20,z:'i'},
+        {rx:0.31,ry:0.25,a:0.14,z:'o'},
+        {rx:0.44,ry:0.36,a:0.10,z:'o'},
+        {rx:0.58,ry:0.48,a:0.07,z:'o'}
+      ];
+      /* Fill from outermost inward so inner rings paint over outer */
+      for (let ri=rings.length-1;ri>=0;ri--) {
+        const {rx,ry,a,z}=rings[ri];
+        ctx.fillStyle=`rgba(${z==='i'?pal.inner:pal.outer},${a})`;
+        ctx.fillRect(cx-rx*CW,cy-ry*CH,rx*CW*2,ry*CH*2);
+      }
+      /* Ring outlines */
+      rings.forEach(({rx,ry,a}) => {
+        ctx.beginPath(); ctx.rect(cx-rx*CW,cy-ry*CH,rx*CW*2,ry*CH*2);
+        ctx.lineWidth=1.5; ctx.strokeStyle=`rgba(${pal.came},${a*0.9})`; ctx.stroke();
+      });
+      /* Corner solder nodes on middle 3 rings */
+      rings.slice(1,4).forEach(({rx,ry}) => {
+        [[cx-rx*CW,cy-ry*CH],[cx+rx*CW,cy-ry*CH],
+         [cx+rx*CW,cy+ry*CH],[cx-rx*CW,cy+ry*CH]].forEach(([nx,ny]) => {
+          ctx.beginPath(); ctx.arc(nx,ny,2.6,0,TAU);
+          ctx.fillStyle=`rgba(${pal.solder},0.30)`; ctx.fill();
+        });
+      });
+      /* Central diamond */
+      const hs=Math.min(CW,CH)*0.05;
+      ctx.save(); ctx.translate(cx,cy); ctx.rotate(Math.PI/4);
+      ctx.fillStyle=`rgba(${pal.diamond},0.40)`;
+      ctx.fillRect(-hs,-hs,hs*2,hs*2); ctx.restore();
+      /* Drifting edge lines behind the medallion */
+      [0.12,0.38,0.64,0.88].forEach((f,i) => {
+        const y=f*CH+Math.sin(t*0.35+i*1.2)*13+(i%2===0?-1:1)*p*8;
+        ctx.beginPath(); ctx.lineWidth=0.9; ctx.lineCap='butt';
+        ctx.strokeStyle=`rgba(${pal.came},${[0.08,0.10,0.10,0.07][i]})`;
+        ctx.moveTo(0,y); ctx.lineTo(CW,y); ctx.stroke();
+      });
+    }
+
+    /* ══════════════════════════════════════════════════════
+       PATTERN 4 — Tribune Window
+       Horizontal transom divides tall lancet upper panels
+       from lower grid — Prairie clerestory geometry.
+    ══════════════════════════════════════════════════════ */
+    function drawTribuneWindow(ctx, CW, CH, t, p, pal) {
+      const transY=CH*0.36+Math.sin(t*0.36)*12+p*(-10);
+      const baseY =CH*0.72+Math.sin(t*0.30+1.4)*10+p*(8);
+      const upperX=[0.25,0.50,0.75].map((f,i)=>f*CW+Math.sin(t*0.28+i*1.1)*18);
+      const lowerX=[0.20,0.40,0.60,0.80].map((f,i)=>f*CW+Math.sin(t*0.24+i*0.9+2.0)*16);
+
+      /* Upper panels */
+      const uCols=[0,...upperX,CW];
+      for (let c=0;c<4;c++) {
+        const px0=uCols[c],px1=uCols[c+1]; if(px1<=px0) continue;
+        const mid=c===1||c===2;
+        ctx.fillStyle=`rgba(${mid?pal.inner:pal.outer},${mid?0.18:0.10})`;
+        ctx.fillRect(px0,0,px1-px0,transY);
+      }
+      /* Lower panels */
+      const lCols=[0,...lowerX,CW];
+      for (let c=0;c<5;c++) {
+        const px0=lCols[c],px1=lCols[c+1]; if(px1<=px0) continue;
+        const even=c%2===0;
+        ctx.fillStyle=`rgba(${even?pal.outer:pal.inner},${even?0.12:0.16})`;
+        ctx.fillRect(px0,transY,px1-px0,baseY-transY);
+      }
+      /* Base strip */
+      ctx.fillStyle=`rgba(${pal.outer},0.07)`;
+      ctx.fillRect(0,baseY,CW,CH-baseY);
+
+      /* Horizontal came */
+      [[transY,2.2,0.14],[baseY,1.4,0.09]].forEach(([y,lw,a]) => {
+        ctx.beginPath(); ctx.lineWidth=lw; ctx.lineCap='butt';
+        ctx.strokeStyle=`rgba(${pal.came},${a})`;
+        ctx.moveTo(-CW*0.05,y); ctx.lineTo(CW*1.05,y); ctx.stroke();
+      });
+      /* Upper mullions */
+      upperX.forEach(x => {
+        ctx.beginPath(); ctx.lineWidth=1.4; ctx.lineCap='butt';
+        ctx.strokeStyle=`rgba(${pal.pier},0.09)`;
+        ctx.moveTo(x,-CH*0.05); ctx.lineTo(x,transY); ctx.stroke();
+      });
+      /* Lower mullions */
+      lowerX.forEach(x => {
+        ctx.beginPath(); ctx.lineWidth=1.2; ctx.lineCap='butt';
+        ctx.strokeStyle=`rgba(${pal.pier},0.08)`;
+        ctx.moveTo(x,transY); ctx.lineTo(x,baseY); ctx.stroke();
+      });
+      /* Solder nodes */
+      upperX.forEach(x => {
+        ctx.beginPath(); ctx.arc(x,transY,2.8,0,TAU);
+        ctx.fillStyle=`rgba(${pal.solder},0.32)`; ctx.fill();
+      });
+      lowerX.forEach(x => {
+        [transY,baseY].forEach(y => {
+          ctx.beginPath(); ctx.arc(x,y,2.2,0,TAU);
+          ctx.fillStyle=`rgba(${pal.solder},0.27)`; ctx.fill();
+        });
+      });
+      /* Diamonds in upper center panels */
+      for (let c=0;c<3;c++) {
+        const pcx=(uCols[c]+uCols[c+1])*0.5, pcy=transY*0.48;
+        const hs=Math.min(uCols[c+1]-uCols[c],transY)*0.18;
+        ctx.save(); ctx.translate(pcx,pcy); ctx.rotate(Math.PI/4);
+        ctx.fillStyle=`rgba(${pal.diamond},0.26)`; ctx.fillRect(-hs,-hs,hs*2,hs*2);
+        ctx.restore();
+      }
+    }
+
+    /* ══════════════════════════════════════════════════════
+       PATTERN 5 — Pinwheel
+       Four rectangular blades in 4-fold symmetry around a
+       shifting center — Prairie rotational geometry.
+    ══════════════════════════════════════════════════════ */
+    function drawPinwheel(ctx, CW, CH, t, p, pal) {
+      const cx=CW*0.50+Math.sin(t*0.20)*14;
+      const cy=CH*0.50+Math.sin(t*0.26+0.8)*12+p*(-10);
+
+      /* Four blades — alternating H and V orientation */
+      const blades=[
+        {bx: CW*0.24, by:0,       bw:CW*0.38, bh:CH*0.13, z:'i'},
+        {bx:0,        by:-CH*0.22, bw:CW*0.13, bh:CH*0.38, z:'o'},
+        {bx:-CW*0.24, by:0,       bw:CW*0.38, bh:CH*0.13, z:'i'},
+        {bx:0,        by: CH*0.22, bw:CW*0.13, bh:CH*0.38, z:'o'}
+      ];
+      blades.forEach(({bx,by,bw,bh,z},i) => {
+        /* Sway each blade gently */
+        const sway=Math.sin(t*0.30+i*1.57)*8;
+        const tx=cx+bx+(i%2===0?sway:0), ty=cy+by+(i%2===1?sway:0);
+        ctx.fillStyle=`rgba(${z==='i'?pal.inner:pal.outer},${z==='i'?0.18:0.13})`;
+        ctx.fillRect(tx-bw*0.5,ty-bh*0.5,bw,bh);
+        ctx.beginPath(); ctx.rect(tx-bw*0.5,ty-bh*0.5,bw,bh);
+        ctx.lineWidth=1.4; ctx.strokeStyle=`rgba(${pal.came},0.11)`; ctx.stroke();
+        /* Tip diamond */
+        const tipX=tx+(i===0?bw*0.5:i===2?-bw*0.5:0);
+        const tipY=ty+(i===1?-bh*0.5:i===3?bh*0.5:0);
+        ctx.save(); ctx.translate(tipX,tipY); ctx.rotate(Math.PI/4);
+        ctx.fillStyle=`rgba(${pal.diamond},0.28)`;
+        ctx.fillRect(-8,-8,16,16); ctx.restore();
+      });
+      /* Center square */
+      const cs=Math.min(CW,CH)*0.065;
+      ctx.fillStyle=`rgba(${pal.diamond},0.32)`;
+      ctx.fillRect(cx-cs,cy-cs,cs*2,cs*2);
+      ctx.beginPath(); ctx.rect(cx-cs,cy-cs,cs*2,cs*2);
+      ctx.lineWidth=1.6; ctx.strokeStyle=`rgba(${pal.came},0.15)`; ctx.stroke();
+      /* Outer structural horizontals */
+      [cy-CH*0.35, cy+CH*0.35].forEach((y,i) => {
+        ctx.beginPath(); ctx.lineWidth=1.1; ctx.lineCap='butt';
+        ctx.strokeStyle=`rgba(${pal.came},0.09)`;
+        ctx.moveTo(-CW*0.1,y); ctx.lineTo(CW*1.1,y); ctx.stroke();
+      });
+      /* Outer structural verticals */
+      [cx-CW*0.32, cx+CW*0.32].forEach(x => {
+        ctx.beginPath(); ctx.lineWidth=1.0; ctx.lineCap='butt';
+        ctx.strokeStyle=`rgba(${pal.pier},0.08)`;
+        ctx.moveTo(x,-CH*0.05); ctx.lineTo(x,CH*1.05); ctx.stroke();
+      });
+    }
+
+    /* ══════════════════════════════════════════════════════
+       PATTERN 6 — Abstract Bands
+       Asymmetric H + V blocks — De Stijl meets Prairie.
+       Selected cells filled, others left as negative space.
+    ══════════════════════════════════════════════════════ */
+    function drawAbstractBands(ctx, CW, CH, t, p, pal) {
+      const hL=[0.10,0.22,0.42,0.58,0.75,0.90].map((f,i) => ({
+        y: f*CH+Math.sin(t*0.38+i*1.4)*15+(i%2===0?-1:1)*p*10,
+        lw:[1.4,2.0,1.6,2.0,1.4,1.0][i], a:[0.08,0.12,0.10,0.12,0.08,0.06][i]
+      }));
+      const vL=[0.18,0.38,0.62,0.82].map((f,i) => ({
+        x: f*CW+Math.sin(t*0.30+i*1.1)*20,
+        lw:[1.6,1.2,1.6,1.2][i], a:[0.09,0.08,0.09,0.08][i]
+      }));
+      /* Selective cell fills — asymmetric composition */
+      const hY=[0,...hL.map(l=>l.y),CH];
+      const vX=[0,...vL.map(l=>l.x),CW];
+      const layout=[
+        [null,'o','i',null,'o'],
+        ['o',null,'o','i',null],
+        [null,'i',null,'o','i'],
+        ['i',null,'i',null,'o'],
+        [null,'o',null,'i',null],
+        ['o','i',null,'o',null],
+        [null,null,'o',null,'i']
+      ];
+      for (let r=0;r<Math.min(layout.length,hY.length-1);r++) {
+        for (let c=0;c<Math.min(layout[r].length,vX.length-1);c++) {
+          const z=layout[r][c]; if(!z) continue;
+          ctx.fillStyle=`rgba(${z==='i'?pal.inner:pal.outer},${z==='i'?0.18:0.10})`;
+          ctx.fillRect(vX[c],hY[r],vX[c+1]-vX[c],hY[r+1]-hY[r]);
+        }
+      }
+      hL.forEach(l => {
+        ctx.beginPath(); ctx.lineWidth=l.lw; ctx.lineCap='butt';
+        ctx.strokeStyle=`rgba(${pal.came},${l.a})`;
+        ctx.moveTo(-CW*0.05,l.y); ctx.lineTo(CW*1.05,l.y); ctx.stroke();
+      });
+      vL.forEach(l => {
+        ctx.beginPath(); ctx.lineWidth=l.lw; ctx.lineCap='butt';
+        ctx.strokeStyle=`rgba(${pal.pier},${l.a})`;
+        ctx.moveTo(l.x,-CH*0.05); ctx.lineTo(l.x,CH*1.05); ctx.stroke();
+      });
+      /* Solder nodes at chosen intersections */
+      [[0,1],[1,2],[2,0],[3,3],[4,1],[5,2]].forEach(([hi,vi]) => {
+        if (!hL[hi]||!vL[vi]) return;
+        ctx.beginPath(); ctx.arc(vL[vi].x,hL[hi].y,2.4,0,TAU);
+        ctx.fillStyle=`rgba(${pal.solder},0.28)`; ctx.fill();
+      });
+    }
+
+    /* ══════════════════════════════════════════════════════
+       PATTERN 7 — Diagonal Lattice
+       Two families of 45° came lines forming a diamond grid
+       — glass panels fill every other diamond cell.
+    ══════════════════════════════════════════════════════ */
+    function drawDiagonalLattice(ctx, CW, CH, t, p, pal) {
+      const spacing=CW*0.19;
+      const posOff=[], negOff=[];
+      for (let i=-3;i<=10;i++) {
+        posOff.push(i*spacing+Math.sin(t*0.32+i*0.7)*12+p*14);
+        negOff.push(i*spacing+Math.sin(t*0.28+i*0.9+1.6)*12-p*12);
+      }
+      /* Diamond panels at intersections */
+      posOff.forEach((po,pi) => {
+        negOff.forEach((no,ni) => {
+          const ix=(po+no)/2, iy=(no-po)/2;
+          if (ix<-20||ix>CW+20||iy<-20||iy>CH+20) return;
+          const size=spacing*0.54, useInner=(pi+ni)%2===0;
+          ctx.save(); ctx.translate(ix,iy); ctx.rotate(Math.PI/4);
+          ctx.fillStyle=`rgba(${useInner?pal.inner:pal.outer},${useInner?0.14:0.08})`;
+          ctx.fillRect(-size*0.5,-size*0.5,size,size); ctx.restore();
+        });
+      });
+      /* +45° family */
+      posOff.forEach((offset,i) => {
+        const emph=i%3===0;
+        ctx.beginPath(); ctx.lineWidth=emph?1.4:0.8; ctx.lineCap='butt';
+        ctx.strokeStyle=`rgba(${pal.came},${emph?0.10:0.06})`;
+        ctx.moveTo(-offset, 0); ctx.lineTo(CW-offset, CW); ctx.stroke();
+      });
+      /* -45° family */
+      negOff.forEach((offset,i) => {
+        const emph=i%3===0;
+        ctx.beginPath(); ctx.lineWidth=emph?1.4:0.8; ctx.lineCap='butt';
+        ctx.strokeStyle=`rgba(${pal.pier},${emph?0.10:0.06})`;
+        ctx.moveTo(offset, 0); ctx.lineTo(offset-CW, CW); ctx.stroke();
+      });
+      /* Solder nodes at every 3rd intersection */
+      posOff.forEach((po,pi) => {
+        if (pi%3!==0) return;
+        negOff.forEach((no,ni) => {
+          if (ni%3!==0) return;
+          const ix=(po+no)/2, iy=(no-po)/2;
+          if (ix<0||ix>CW||iy<0||iy>CH) return;
+          ctx.beginPath(); ctx.arc(ix,iy,2.8,0,TAU);
+          ctx.fillStyle=`rgba(${pal.solder},0.30)`; ctx.fill();
+        });
+      });
+    }
+
+    /* Pattern assignment per chapter index */
+    const DRAW_FNS=[
+      drawPrairieGrid,     /* 0 — light  */
+      drawTreeOfLife,      /* 1 — dark   */
+      drawSteppedTransom,  /* 2 — light  */
+      drawMedallion,       /* 3 — accent */
+      drawTribuneWindow,   /* 4 — dark   */
+      drawPinwheel,        /* 5 — light  */
+      drawAbstractBands,   /* 6 — dark   */
+      drawDiagonalLattice  /* 7 — accent */
+    ];
+
+    const chapters=Array.from(document.querySelectorAll('.chapter'));
+
+    chapters.forEach((ch, idx) => {
+      const variant=ch.classList.contains('chapter--light')?'light':
+                    ch.classList.contains('chapter--accent')?'accent':'dark';
+      const prevVar=idx>0?(chapters[idx-1].classList.contains('chapter--light')?'light':
+                           chapters[idx-1].classList.contains('chapter--accent')?'accent':'dark'):variant;
+      const curPal=PAL[variant], prevPal=PAL[prevVar];
+      const drawFn=DRAW_FNS[idx]||drawPrairieGrid;
+
+      const canvas=document.createElement('canvas');
+      canvas.className='ch-prairie-canvas';
+      const bg=ch.querySelector('.ch-bg');
+      /* Insert canvas as a sibling BEFORE ch-bg — keeps it outside
+         ch-bg's clip-path so the pattern stays visible on scroll-up */
+      ch.insertBefore(canvas,bg);
+
+      let CW=0, CH=0, curP=0, blendP=1;
+
+      function resize() {
+        const w=ch.offsetWidth||window.innerWidth;
+        const h=ch.offsetHeight||window.innerHeight;
+        canvas.width=w*dpr; canvas.height=h*dpr;
+        canvas.style.width=w+'px'; canvas.style.height=h+'px';
+        CW=w; CH=h;
+      }
+
+      function draw(p, t) {
+        if (!CW||!CH) return;
+        const ctx=canvas.getContext('2d');
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.save(); ctx.scale(dpr,dpr);
+        const pal=blendP>=1?curPal:blendPal(prevPal,curPal,blendP);
+        drawFn(ctx,CW,CH,t,p,pal);
+        ctx.restore();
+      }
+
+      resize(); draw(0,0);
+
+      /* ScrollTrigger — updates scroll cursor + blend factor */
+      ScrollTrigger.create({
+        trigger: ch, start: 'top top', end: '+=220%',
+        onEnter: () => { blendP=0; },
+        onUpdate: self => {
+          curP=self.progress;
+          blendP=Math.min(1, self.progress/0.25);
+        }
+      });
+
+      drawFns.push(()=>draw(curP,animTime));
+
+      let rTimer;
+      window.addEventListener('resize', ()=>{
+        clearTimeout(rTimer);
+        rTimer=setTimeout(()=>{ resize(); draw(curP,animTime); },150);
+      });
+    });
+
+    /* Single rAF loop — advances shared clock, redraws all chapters */
+    function tick(ts) {
+      if (lastTS) animTime+=(ts-lastTS)*0.001;
+      lastTS=ts;
+      drawFns.forEach(fn=>fn());
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* ════════════════════════════════════════════════════════
+     BOOT
+  ════════════════════════════════════════════════════════ */
+  document.addEventListener('DOMContentLoaded', () => {
+    renderCards();
+    /* All logo instances use the actual PNG — crisp at every size */
+    const logoImg = (w, h) =>
+      `<img src="logo_transparent.png" width="${w}" height="${h}" alt="" draggable="false" style="display:block;">`;
+    document.getElementById('hero-logo').innerHTML     = logoImg(44,  44);
+    document.getElementById('hero-big-mark').innerHTML = logoImg(220, 220);
+    document.getElementById('brand-mark').innerHTML    = logoImg(26,  26);
+    document.getElementById('footer-logo').innerHTML   = logoImg(32,  32);
+    initGrainOverlay();
+    initBgCycler();
+    initPrairieBands();
+    initAnimations();
+  });
+  </script>
+</body>
+</html>
